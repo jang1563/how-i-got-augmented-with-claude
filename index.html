@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How I Got Augmented With Claude: A Computational Biologist's Journey</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #6b7280;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-bg: #eef2ff;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Merriweather', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            font-size: 18px;
+        }
+
+        .essay-container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 60px 24px;
+        }
+
+        .essay-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .essay-header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .essay-meta {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .reading-time {
+            display: inline-block;
+            background: var(--accent-bg);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        p { margin-bottom: 1.6em; text-align: justify; hyphens: auto; }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 3em;
+            margin-bottom: 1em;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 12px;
+        }
+
+        h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-top: 2em;
+            margin-bottom: 0.8em;
+            color: var(--text-primary);
+        }
+
+        .drop-cap::first-letter {
+            float: left;
+            font-size: 4.5em;
+            line-height: 0.8;
+            padding-right: 12px;
+            padding-top: 6px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .pull-quote {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--accent);
+            border-left: 4px solid var(--accent);
+            padding-left: 24px;
+            margin: 2em 0;
+            line-height: 1.6;
+        }
+
+        .highlight-box {
+            background: var(--accent-bg);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 2em 0;
+            border-left: 4px solid var(--accent);
+        }
+
+        .highlight-box h4 {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .highlight-box p { margin-bottom: 0; font-size: 1rem; }
+
+        /* Big Number Callout */
+        .big-number {
+            text-align: center;
+            padding: 40px 20px;
+            margin: 2em 0;
+            background: linear-gradient(135deg, var(--accent-bg) 0%, #f0f9ff 100%);
+            border-radius: 16px;
+        }
+
+        .big-number .number {
+            font-family: 'Inter', sans-serif;
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .big-number .label {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        /* Productivity Comparison */
+        .productivity-chart {
+            margin: 2em 0;
+            padding: 24px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .productivity-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .productivity-row:last-child { margin-bottom: 0; }
+
+        .productivity-label {
+            width: 180px;
+            color: var(--text-secondary);
+        }
+
+        .productivity-bars {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bar-traditional {
+            height: 24px;
+            background: #fecaca;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: #991b1b;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .bar-claude {
+            height: 24px;
+            background: #bbf7d0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: #166534;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .speedup {
+            width: 60px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        /* Timeline */
+        .timeline {
+            margin: 2em 0;
+            padding-left: 24px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+            padding-left: 24px;
+        }
+
+        .timeline-item:last-child { padding-bottom: 0; }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .timeline-date {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Field Expansion */
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 2em 0;
+        }
+
+        .field-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .field-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .field-card .icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .field-card h4 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .field-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+            text-align: center;
+        }
+
+        .field-card .tag {
+            display: inline-block;
+            background: var(--accent-bg);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        /* Grand Challenge Stats */
+        .challenge-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin: 2em 0;
+            flex-wrap: wrap;
+        }
+
+        .challenge-stat {
+            text-align: center;
+        }
+
+        .challenge-stat .number {
+            font-family: 'Inter', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .challenge-stat .label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2em 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .data-table th {
+            background: var(--accent);
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover td { background: var(--bg-secondary); }
+
+        .metric { font-weight: 600; color: var(--accent); }
+
+        /* Conversation */
+        .conversation {
+            background: #1e1e2e;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 2em 0;
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 0.9rem;
+        }
+
+        .conversation-line { margin-bottom: 16px; line-height: 1.6; }
+        .conversation-line:last-child { margin-bottom: 0; }
+        .speaker-me { color: #89b4fa; }
+        .speaker-claude { color: #a6e3a1; }
+        .speaker-label { font-weight: 600; margin-right: 8px; }
+        .conversation-text { color: #cdd6f4; }
+        .conversation-comment { color: #6c7086; font-style: italic; }
+
+        /* Footer */
+        .essay-footer {
+            margin-top: 4em;
+            padding-top: 2em;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .author-info {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .author-name { font-weight: 600; color: var(--text-primary); }
+
+        @media (max-width: 640px) {
+            .essay-header h1 { font-size: 1.8rem; }
+            .big-number .number { font-size: 3.5rem; }
+            .productivity-label { width: 120px; font-size: 0.8rem; }
+            .challenge-stats { gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <article class="essay-container">
+        <header class="essay-header">
+            <h1>How I Got Augmented With Claude: A Computational Biologist's Journey</h1>
+            <p class="essay-meta">JangKeun Kim, Ph.D. | Weill Cornell Medicine | January 2026</p>
+            <span class="reading-time">~22 min read</span>
+        </header>
+
+        <!-- Part 1: Opening -->
+        <section>
+            <p class="drop-cap">The word "augmented" gets thrown around loosely in AI conversations. Usually it means "slightly faster" or "somewhat automated." But over the past year, working with Claude on space biology research, I've experienced something that genuinely deserves the term: a fundamental expansion of what I can accomplish, the fields I can enter, and the questions I can ask.</p>
+
+            <p>This isn't a story about efficiency gains, though those exist. It's about capability expansion: stretching into machine learning when I'd never trained a model, building evaluation benchmarks when I'd never designed one, and drafting 434 grand challenges for biology when the task would have been impossible alone.</p>
+
+            <p>I'm a computational biologist at Weill Cornell Medicine, and have been working on three commercial astronaut missions: Inspiration4, Polaris Dawn, and Fram2. My work involves multi-omics data (transcriptomics, proteomics, metabolomics, epigenomics) from some of the rarest samples on Earth: blood and tissue from humans who've experienced microgravity. We're trying to understand how space changes human biology, and whether we can protect future astronauts from those changes.</p>
+
+            <p>Every dataset is unique. Every mission has different constraints. And traditional analysis pipelines rarely transfer cleanly from one project to the next. This is exactly the environment where AI collaboration (primarily with Claude Opus and Sonnet models via both the API and desktop interface) transformed from "nice to have" to "fundamental to how I work."</p>
+
+            <p class="pull-quote">"Augmentation isn't about doing the same things faster. It's about doing things that weren't possible before."</p>
+        </section>
+
+        <!-- Part 2: Accelerating Analysis -->
+        <section>
+            <h2>Accelerating Analysis: The 10&times; Productivity Story</h2>
+
+            <p>Let me be precise about productivity claims. Not everything is 10&times; faster; the multiplier varies dramatically by task type. But for complex, multi-step analyses that benefit from rapid iteration and context maintenance, the speedup is real and measurable. My baseline: working solo with standard tools (R/Python, Stack Overflow, documentation), typical academic pace. Your mileage may vary.</p>
+
+            <div class="productivity-chart">
+                <div class="productivity-row">
+                    <div class="productivity-label">Literature synthesis</div>
+                    <div class="productivity-bars">
+                        <div class="bar-traditional" style="width: 200px;">2 weeks</div>
+                        <div class="bar-claude" style="width: 50px;">2-3 days</div>
+                    </div>
+                    <div class="speedup">~5&times;</div>
+                </div>
+                <div class="productivity-row">
+                    <div class="productivity-label">Pipeline development</div>
+                    <div class="productivity-bars">
+                        <div class="bar-traditional" style="width: 180px;">3 weeks</div>
+                        <div class="bar-claude" style="width: 60px;">1 week</div>
+                    </div>
+                    <div class="speedup">~3&times;</div>
+                </div>
+                <div class="productivity-row">
+                    <div class="productivity-label">Debugging &amp; validation</div>
+                    <div class="productivity-bars">
+                        <div class="bar-traditional" style="width: 140px;">1 week</div>
+                        <div class="bar-claude" style="width: 28px;">1-2 days</div>
+                    </div>
+                    <div class="speedup">~5&times;</div>
+                </div>
+                <div class="productivity-row">
+                    <div class="productivity-label">Documentation</div>
+                    <div class="productivity-bars">
+                        <div class="bar-traditional" style="width: 140px;">1 week</div>
+                        <div class="bar-claude" style="width: 20px;">Same day</div>
+                    </div>
+                    <div class="speedup">~7&times;</div>
+                </div>
+                <div class="productivity-row">
+                    <div class="productivity-label"><strong>Complex multi-omics</strong></div>
+                    <div class="productivity-bars">
+                        <div class="bar-traditional" style="width: 240px;">6-8 weeks</div>
+                        <div class="bar-claude" style="width: 40px;">1-2 weeks</div>
+                    </div>
+                    <div class="speedup"><strong>8-12&times;</strong></div>
+                </div>
+            </div>
+
+            <p>The key insight: it's not that Claude writes code faster. It's that the iteration cycle collapsed from days to minutes. Error &rarr; diagnosis &rarr; fix &rarr; retry used to require context-switching, re-reading documentation, and reconstructing mental state. Now it's a continuous conversation where Claude maintains context across hundreds of exchanges.</p>
+
+            <h3>Concrete Examples</h3>
+
+            <p><strong>The Kaempferol Analysis:</strong> 80 mice &times; 4 tissues &times; multiple experimental conditions. Traditional approach would have been: design pipeline (1 week), run analysis (2-3 weeks), debug (1 week), generate figures (1 week), document (1 week). With Claude: comprehensive analysis package in days, including publication-ready figures, pathway enrichment, cross-tissue comparison, and full documentation.</p>
+
+            <p><strong>Benchmark Creation:</strong> 183 domain-specific evaluation tasks with ground truth, rubrics, and automated scoring. Creating evaluation benchmarks manually would require: literature review for each question, careful phrasing to avoid ambiguity, gold-standard answer development, and rubric design. With Claude: iterative refinement across sessions, catching edge cases and ambiguities through dialogue rather than trial-and-error.</p>
+
+            <div class="big-number">
+                <div class="number">500+</div>
+                <div class="label">Benchmark tasks created across 4 evaluation frameworks</div>
+            </div>
+
+            <p>The productivity gains compound. When you can iterate in minutes instead of days, you explore more possibilities. When documentation happens in parallel with analysis, nothing gets lost. When context persists across sessions, you don't waste time rebuilding understanding.</p>
+
+            <h3>The Troubleshooting Advantage</h3>
+
+            <p>One underappreciated aspect of AI collaboration: debugging. Traditional troubleshooting follows a frustrating pattern: error appears, search Stack Overflow, try solution, different error appears, search again. The context-switching alone costs hours.</p>
+
+            <p>With Claude, troubleshooting becomes conversational. I paste the error, Claude diagnoses it with awareness of what we've been doing, provides a fix, and we continue. When training BioRLHF on the Cayuga HPC cluster, I encountered dependency issues, CUDA version mismatches, and memory allocation errors. Each would have been a multi-hour detour. Instead, they became five-minute conversations.</p>
+
+            <p>The key is that Claude maintains context. It knows we're training a Mistral-7B model with LoRA adapters, that we're on a SLURM (Simple Linux Utility for Resource Management)-managed cluster, that we have 40GB A100 GPUs. When an error appears, it doesn't give generic advice; it gives advice specific to our situation.</p>
+
+            <h3>Freedom from Trivial Tasks: The Multi-Project Advantage</h3>
+
+            <p>Here's something that surprised me: the biggest productivity gain isn't speed; it's cognitive freedom. Traditional computational biology demands intense concentration on mechanical tasks: typing every line of code, checking every parameter, debugging every syntax error. These tasks aren't intellectually challenging, but they consume enormous mental energy. You can't think creatively while wrestling with a pandas merge error.</p>
+
+            <p>With Claude handling the mechanical execution, I can run multiple projects simultaneously. While one analysis is being developed through conversation, I'm thinking strategically about another. The cognitive load of implementation drops dramatically, leaving room for the higher-level thinking that actually advances science: experimental design, hypothesis generation, cross-project synthesis.</p>
+
+            <p>This changes the fundamental workflow. Instead of "understand everything before starting," I now "run the analysis quickly, then review with iteration." Claude excels at troubleshooting, so I don't need to anticipate every issue before beginning. Start fast, iterate based on what breaks, refine through conversation. The first draft is rarely right, but the iteration cycle is so fast that it doesn't matter.</p>
+        </section>
+
+        <!-- Part 3: Stretching Into New Fields -->
+        <section>
+            <h2>Stretching Into New Fields</h2>
+
+            <p>Perhaps the most profound form of augmentation isn't speed; it's capability expansion. Over the past year, Claude helped me enter fields I had no formal training in, producing work that now anchors major research initiatives.</p>
+
+            <div class="field-grid">
+                <div class="field-card">
+                    <div class="icon">🤖</div>
+                    <h4>LLM Fine-Tuning</h4>
+                    <p>First time doing SFT (Supervised Fine-Tuning) + DPO (Direct Preference Optimization) training on Mistral-7B for biological reasoning</p>
+                    <span class="tag">90% accuracy achieved</span>
+                </div>
+                <div class="field-card">
+                    <div class="icon">💊</div>
+                    <h4>Drug Discovery</h4>
+                    <p>Connectivity Map integration, countermeasure prediction for spaceflight stressors</p>
+                    <span class="tag">Kaempferol study</span>
+                </div>
+                <div class="field-card">
+                    <div class="icon">🧬</div>
+                    <h4>New Omics</h4>
+                    <p>ATAC-seq, Perturb-seq, WGBS methylation (modalities I hadn't worked with)</p>
+                    <span class="tag">894 perturbations</span>
+                </div>
+                <div class="field-card">
+                    <div class="icon">📊</div>
+                    <h4>AI Evaluation</h4>
+                    <p>Building rigorous benchmarks with calibration metrics and adversarial testing</p>
+                    <span class="tag">4 frameworks built</span>
+                </div>
+            </div>
+
+            <h3>The BioRLHF Story</h3>
+
+            <p>I had never trained a language model. The concepts were familiar from papers, but the practical skills (hyperparameter selection, loss curve interpretation, HPC (High-Performance Computing) job submission with proper GPU (Graphics Processing Unit) configuration) were entirely new.</p>
+
+            <p>Claude didn't just give me commands to run. It explained what I was doing: why learning rate matters for SFT but behaves differently in DPO, what gradient accumulation achieves on limited GPU memory, how LoRA (Low-Rank Adaptation) adapters reduce trainable parameters while preserving capability. After the project, I could explain these concepts to colleagues. The augmentation was cognitive, not just productive.</p>
+
+            <div class="highlight-box">
+                <h4>Critical Negative Result</h4>
+                <p>DPO training caused catastrophic forgetting: the model lost biological knowledge even with standard hyperparameters. This took weeks to diagnose, but documenting it has helped other researchers avoid the same trap. In science, knowing what doesn't work is often as valuable as knowing what does.</p>
+            </div>
+
+            <h3>From Transcriptomics to Drug Prediction</h3>
+
+            <p>The Kaempferol countermeasure study illustrates field expansion. Starting point: multi-tissue transcriptomic data from mice exposed to spaceflight-analog stressors (hindlimb unloading + ionizing radiation). Endpoint: predictions about which compounds might protect astronauts from these stressors.</p>
+
+            <p>This required tools I'd never used: Connectivity Map for drug-gene relationships, anti-correlation analysis to quantify "reversal" of stress signatures, pathway crosstalk quantification with Jaccard similarity. Claude didn't just help me use these tools; it helped me understand when they were appropriate and what their limitations were.</p>
+
+            <h3>The Cognitive Expansion</h3>
+
+            <p>Here's what surprised me most: the augmentation was cognitive, not just productive. After working with Claude on BioRLHF, I could explain loss functions, gradient accumulation, and LoRA adapters to colleagues. After the drug discovery analysis, I understood connectivity mapping well enough to propose extensions. After building benchmarks, I had internalized principles of evaluation design.</p>
+
+            <p>This is different from watching tutorials or reading documentation. It's learning through doing, with a collaborator who can answer questions in real-time and adapt explanations to what you already understand. The knowledge persists because it was acquired through application, not memorization.</p>
+        </section>
+
+        <!-- Part 4: Proposals & Grand Challenges -->
+        <section>
+            <h2>Proposals &amp; Grand Challenges: Thinking Bigger</h2>
+
+            <p>The most ambitious use of Claude collaboration wasn't analysis; it was ideation. Over several months, I worked with Claude to identify grand challenges in biology, creating a framework that spans from molecular mechanisms to astrobiology.</p>
+
+            <div class="challenge-stats">
+                <div class="challenge-stat">
+                    <div class="number">117</div>
+                    <div class="label">Main Biology Challenges</div>
+                </div>
+                <div class="challenge-stat">
+                    <div class="number">317</div>
+                    <div class="label">Space Biology Challenges</div>
+                </div>
+                <div class="challenge-stat">
+                    <div class="number">434</div>
+                    <div class="label">Total Grand Challenges</div>
+                </div>
+            </div>
+
+            <p>The Biology Grand Challenges Framework covers 11 domains: Molecular &amp; Cellular Biology, Genetics &amp; Genomics, Developmental Biology, Neuroscience, Immunology, Microbiology, Ecology &amp; Evolution, Plant Biology, Systems Biology, Space Biology, and Cross-domain challenges. Each challenge has time horizons (2028&ndash;2050), expert validation against recent literature, and explicit assumptions about AI acceleration of research.</p>
+
+            <p>This wasn't possible alone. The scope is too broad, the literature too vast, the interdisciplinary connections too numerous. But through iterative dialogue (me providing domain expertise and constraints, Claude synthesizing and proposing, then refinement through critique) we created a living document that's now being shared with research communities.</p>
+
+            <p>The methodology was systematic. For each domain, we started with foundational questions: What are the fundamental unsolved problems? What recent breakthroughs change the landscape? What would AI acceleration make newly tractable? Then we validated against literature, checking that recent advances (RFdiffusion3, AlphaMissense, Earth BioGenome Project) were properly incorporated and that time horizons were realistic.</p>
+
+            <p>Expert review sessions refined the framework further. For Domain A (Molecular &amp; Cellular Biology), we validated against AlphaFold impact studies. For Domain B (Genetics &amp; Genomics), we identified accelerations based on gene therapy breakthroughs. For Origin of Life, we incorporated the 2024 LUCA reconstruction paper showing ~2,600 proteins at 4.2 billion years ago.</p>
+
+            <p>The result: a framework that's not just ambitious but grounded, with each challenge tied to specific scientific developments, with explicit assumptions about what AI acceleration might enable.</p>
+
+        </section>
+
+        <!-- Part 5: The Benchmarks -->
+        <section>
+            <h2>The Benchmarks: Evidence Over Intuition</h2>
+
+            <p>Early in my Claude collaboration, I assumed it would excel at factual recall (memorizing biological facts) and struggle with complex reasoning (experimental design). I was completely wrong, and discovering this required rigorous evaluation.</p>
+
+            <div class="conversation">
+                <div class="conversation-line">
+                    <span class="conversation-comment">Testing Claude on 183 domain-specific tasks revealed an unexpected pattern...</span>
+                </div>
+                <div class="conversation-line" style="margin-top: 16px;">
+                    <span class="conversation-text">L1 (Factual Recall): <span style="color: #f87171;">51%</span></span>
+                </div>
+                <div class="conversation-line">
+                    <span class="conversation-text">L2 (Analytical Reasoning): <span style="color: #fbbf24;">81%</span></span>
+                </div>
+                <div class="conversation-line">
+                    <span class="conversation-text">L3 (Experimental Design): <span style="color: #4ade80;">86%</span></span>
+                </div>
+                <div class="conversation-line">
+                    <span class="conversation-text">L4 (Multi-step Integration): <span style="color: #60a5fa;">76%</span></span>
+                </div>
+            </div>
+
+            <p>I call this the "inverse difficulty paradox." Claude performs better on complex experimental design (86%) than simple factual recall (51%). It reasons about biology better than it remembers specific details.</p>
+
+            <p>But here's what makes this actionable: when I provided our experimental data as context (RAG, Retrieval-Augmented Generation), accuracy on questions about that data approached ceiling performance. This isn't surprising; the model can read and reason about provided information. The real insight is that Claude's apparent "weakness" in factual recall isn't a reasoning limitation; it simply lacks access to unpublished experimental details. Provide those details, and it reasons brilliantly about them.</p>
+
+            <h3>Epistemic Honesty</h3>
+
+            <p>The most reassuring finding wasn't about accuracy; it was about honesty. Across 131 factual questions: 3% hallucination (confidently wrong), 46% honest refusals ("I'm not certain"), 50% confident-and-correct.</p>
+
+            <p>For scientific applications, this is exactly the behavior we want. A model that says "I'm not sure" is far more valuable than one that invents plausible-sounding but incorrect answers. The 3% hallucination rate, while not zero, is low enough to be manageable with normal scientific skepticism.</p>
+
+            <p>But overconfidence (58.8%) is the real concern. The model doesn't hallucinate often, but when it does provide answers, it's often too confident. This is a calibration problem, not a knowledge problem, and it's addressable. In BioRLHF, explicit uncertainty training achieved strong calibration on domain-specific questions. The lesson: models can learn when to be uncertain.</p>
+
+            <p>The implication for practice is clear: context provision should be a first-class concern in any scientific AI workflow. When I start a new analysis now, the first step is always context assembly: relevant papers, experimental metadata, previous results from similar analyses. This front-loaded investment pays dividends throughout the project.</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Benchmark</th>
+                        <th>Tasks</th>
+                        <th>Key Finding</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>BioEval</strong></td>
+                        <td>170+</td>
+                        <td>58.8% overconfidence rate; calibration is the primary failure mode</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SpaceOmicsBench</strong></td>
+                        <td>115</td>
+                        <td>Claude Opus 4.5; 13-15% hallucination on spaceflight-specific knowledge</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CAMELOT</strong></td>
+                        <td>82</td>
+                        <td>66% adversarial robustness; vulnerable to misleading context</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kaempferol</strong></td>
+                        <td>183</td>
+                        <td class="metric">RAG dramatically improves domain-specific accuracy</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Methods &amp; Limitations</h3>
+
+            <p>A note on methodology: these benchmarks represent a single researcher's experience (N=1), with potential confirmation bias toward successful interactions. Productivity estimates compare Claude-assisted work to my own prior solo timelines; your baseline may differ. Hallucination rates were assessed by domain expert review against literature; sample sizes ranged from 82 to 183 tasks per benchmark. The "inverse difficulty" pattern may reflect training data density (experimental design discussions are common in papers; specific unpublished results are not) rather than true reasoning differences. I share these findings as a detailed case study, not a controlled experiment.</p>
+
+            <h3>Using Claude for Expert Panel Review</h3>
+
+            <p>Even this essay benefited from AI-assisted quality control. I used Claude to simulate an expert panel review, spawning parallel "reviewers" with different expertise (AI/technology, senior scientist, science communications) to critique drafts. The AI reviewers identified issues I'd missed: overstated claims (the original "100%" RAG accuracy needed nuancing), repetitive content, missing methodology details, and structural problems in the closing section.</p>
+
+            <p>This meta-level use of Claude (AI helping to review AI-assisted work) illustrates a broader pattern. The same capabilities that accelerate analysis also accelerate quality control. I now routinely ask Claude to critique its own outputs, identify weak points in arguments, and suggest what a skeptical reviewer might flag. It's not a substitute for genuine peer review, but it catches issues earlier in the process.</p>
+        </section>
+
+        <!-- Part 6: Lessons -->
+        <section>
+            <h2>What Augmentation Actually Requires</h2>
+
+            <p>Fifty hours of AI-assisted research teaches you that augmentation isn't automatic. It requires specific practices that maximize the collaboration's value.</p>
+
+            <h3>Front-Load Constraints</h3>
+
+            <p>The single most effective practice: describe your full context before requesting anything. Not "analyze this RNA-seq data" but "I'm working on Cayuga HPC with GPU access, the data has missing values and outliers from different crew members, and I need results for a paper submission in two weeks." Claude's suggestions change dramatically with context.</p>
+
+            <h3>Iterate Interactively</h3>
+
+            <p>For complex workflows, request step-by-step interactive instructions rather than batch scripts. This feels slower but catches errors early. When training a model on HPC and discovering that <code>sentencepiece</code> was missing mid-run, Claude immediately diagnosed the issue. With a batch script, I would have wasted the full training run.</p>
+
+            <h3>The Quality Control Paradox</h3>
+
+            <p>Here's something counterintuitive: Claude is often better at identifying problems in its own outputs than I am at catching them. When I ask for validation after an analysis ("check this for potential issues"), Claude frequently identifies edge cases, statistical assumptions that might not hold, or interpretations that overreach the data.</p>
+
+            <p>I now structure requests in two phases: generate, then validate. The validation phase has caught errors that would have been embarrassing in publication.</p>
+
+            <h3>Document Failures</h3>
+
+            <p>The DPO catastrophic forgetting finding deserves emphasis. When I attempted Direct Preference Optimization training, I expected incremental improvements. Instead, the model lost previously learned biological knowledge even with standard hyperparameters. This took weeks to diagnose.</p>
+
+            <p>Sharing this publicly has helped other researchers avoid the same trap. In science, negative results are often as valuable as positive ones. I've made it a practice to document failures with the same rigor as successes, and Claude helps with this documentation too, ensuring the write-up is clear enough that others can learn from my mistakes.</p>
+
+            <h3>Preserve Everything</h3>
+
+            <p>Early in my AI-assisted research, I lost work because I'd iteratively refined analysis across sessions without explicitly preserving earlier integrations. Now I use a simple rule: "keep all data, no delete." This small habit has saved hours of reconstruction.</p>
+
+            <div class="highlight-box" style="border-left-color: var(--warning); background: #fffbeb;">
+                <h4 style="color: var(--warning);">Critical Caution: Simulated Data</h4>
+                <p>Claude can generate simulated data, placeholder values, and synthetic examples that look convincingly real. This is useful for testing pipelines but dangerous if you forget which data is real. I've caught Claude generating "example" gene expression values when the actual data hadn't loaded correctly. Always verify that your data is real experimental data, not AI-generated placeholders. Label simulated data explicitly, and never trust results without confirming the input data source.</p>
+            </div>
+        </section>
+
+        <!-- Part 7: Tools & Infrastructure -->
+        <section>
+            <h2>The Power of Claude Cowork</h2>
+
+            <p>One development that's transformed my workflow: Claude's Cowork mode for desktop. Unlike the web interface, Cowork can directly access my local files, run code in a sandboxed environment, and create documents I can immediately use. When I need to generate a presentation, analyze a spreadsheet, or produce a formatted report, Cowork handles the entire pipeline (from data to deliverable) without the friction of copy-pasting between interfaces.</p>
+
+            <p>For computational biologists, this matters. Our work involves constant movement between data files, analysis scripts, figures, and documents. Having an AI assistant that operates directly in that environment, rather than through a browser window, removes a layer of friction that accumulates across hundreds of daily interactions.</p>
+        </section>
+
+        <!-- Closing -->
+        <section>
+            <h2>A Philosophy of Augmentation</h2>
+
+            <p>After this journey, my view of language models has evolved from skepticism through enthusiasm to something more nuanced: respect for a powerful tool that, when used well, genuinely expands human capability.</p>
+
+            <p>But I've come to believe something more fundamental: science itself is becoming a new system. Not an improvement on the current system, but something entirely different. In that sense, I've had to position myself as a beginner, starting from scratch. Forget everything I was used to in terms of working style. The old patterns of solitary analysis, manual iteration, and sequential thinking don't apply when you have a collaborator that can maintain context across hundreds of exchanges and generate code faster than you can type.</p>
+
+            <p>Claude doesn't replace scientific judgment. It can't evaluate whether a finding is biologically meaningful, recognize when an analysis is answering the wrong question, or navigate the social dynamics of collaborative science. These remain deeply human skills.</p>
+
+            <p>What Claude does, remarkably well, is accelerate the mechanics and expand the possible. Generating code, structuring analyses, exploring hypotheses, maintaining context across complex projects, and crucially, enabling entry into fields I couldn't have entered alone.</p>
+
+            <p>For those building AI tools: the scientific community needs you. Not tools that replace researchers, but tools that amplify what we can accomplish. The patterns I've described (constraint-driven planning, iterative validation, hypothesis-grounded analysis) work because they treat AI as a collaborator rather than an oracle.</p>
+
+            <p>For those considering AI collaboration in research: start small, measure rigorously, and stay skeptical. Build your own benchmarks. Document your failures alongside your successes. The goal isn't to automate science; it's to accelerate discovery while maintaining the integrity that makes scientific knowledge trustworthy.</p>
+
+            <p>The astronauts whose biology I study took risks to expand human presence beyond Earth. Using AI to understand their experience feels fitting: new tools for new frontiers, always grounded in the rigorous methods that make science work. This is the augmented future I'm living now, not as science fiction, but as daily practice.</p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="essay-footer">
+            <p class="author-info">
+                <span class="author-name">JangKeun Kim, Ph.D.</span><br>
+                Research Associate, Weill Cornell Medicine<br>
+                January 2026
+            </p>
+        </footer>
+    </article>
+</body>
+</html>
