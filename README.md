@@ -19,7 +19,7 @@ January 2026
 
 ## View
 
-Visit the live essay at: [https://YOUR_USERNAME.github.io/claude-biology-essay](https://YOUR_USERNAME.github.io/claude-biology-essay)
+Visit the live essay at: [https://jang1563.github.io/how-i-got-augmented-with-claude/](https://jang1563.github.io/how-i-got-augmented-with-claude/)
 
 ## License
 
